@@ -129,12 +129,12 @@
   .m-head{display:flex;align-items:center;gap:8px;margin:0 2px 10px}
   .m-head b{font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   .m-head span{font-size:11.5px;color:var(--faint);font-weight:500}
-  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
   .gn{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:2px 0 6px}
   .gn.sun{color:var(--red)}
   .gn.sat{color:var(--blue)}
   .cell{
-    position:relative;min-height:56px;border-radius:11px;border:1px solid transparent;
+    position:relative;min-width:0;min-height:56px;border-radius:11px;border:1px solid transparent;
     display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
     padding:6px 2px 5px;background:#fff;transition:background .15s,border-color .15s,transform .1s;
   }
@@ -152,6 +152,15 @@
   .cell.empty{background:transparent}
   .cell.empty .dn{color:#d5dae2;font-weight:600}
   .cell.focus{outline:2px solid var(--blue);outline-offset:2px}
+  /* 수량 변경된 날 — 빨강 */
+  .cell.chg{border-color:#f3c2c2;background:#fff7f7}
+  .cell.chg .dn{color:#b85252}
+  .cell.chg .dv{color:#c22f2f}
+  .cell.chg.today{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+  .cell .ctag{
+    margin-top:1px;font-size:7.5px;font-weight:800;letter-spacing:.02em;line-height:1;
+    color:#c22f2f;
+  }
 
   /* ── 범례 ── */
   .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-2);font-size:11px;color:var(--muted)}
@@ -191,6 +200,24 @@
   .bar .b{background:#9db8ff;border-radius:0 99px 99px 0}
   .dnote{margin:14px 0 0;font-size:12.5px;color:var(--muted);background:var(--soft);border:1px solid var(--line-2);border-radius:10px;padding:9px 11px;display:none}
   .dnote.on{display:block}
+  /* 상세 — 수량 변경 이력 */
+  .chgbox{margin-top:14px;border:1px solid #f4cccc;background:#fff8f8;border-radius:12px;padding:11px 13px}
+  .chgbox[hidden]{display:none}
+  .chgbox .ct{font-size:11px;font-weight:800;color:#c22f2f;letter-spacing:.02em;margin-bottom:7px}
+  .chgbox .ci{padding:7px 0 1px}
+  .chgbox .ci + .ci{border-top:1px dashed #f0d5d5;margin-top:6px}
+  .chgbox .cd{font-size:13.5px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .chgbox .cd .fl{font-size:10.5px;font-weight:700;color:#b25c5c;background:#ffe9e9;border-radius:5px;padding:1px 5px}
+  .chgbox .cd .to{color:#c22f2f}
+  .chgbox .cd .ar{color:#d18c8c;font-weight:700}
+  .chgbox .cm{margin-top:5px;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11.5px;color:var(--muted)}
+  .chgbox .cm b{color:var(--ink-2);font-weight:700}
+  /* 수정 마감 안내 */
+  .deadline{margin-top:12px;display:flex;align-items:center;gap:6px;padding:8px 11px;border-radius:10px;
+    font-size:11.5px;font-weight:600;letter-spacing:-.01em}
+  .deadline[hidden]{display:none}
+  .deadline.open{background:#f3f7ff;border:1px solid #dbe6ff;color:#2f55b8}
+  .deadline.locked{background:#f7f8f9;border:1px solid #e7eaee;color:#7b838c}
 
   @media (max-width:520px){
     .wrap{padding:18px 14px 34px}
@@ -214,6 +241,7 @@
     .cell{min-height:52px;border-radius:9px;padding:5px 1px 4px}
     .cell .dv{font-size:10px}
     .cell.holi .dv{font-size:9.5px}
+    .cell .ctag{font-size:7px}
     .m-head{margin-bottom:8px}
   }
   @media (max-width:360px){
@@ -281,6 +309,7 @@
       <span><i style="background:var(--green)"></i>식수</span>
       <span><i style="background:#d5dae2"></i>휴무</span>
       <span><i style="background:var(--blue)"></i>오늘</span>
+      <span><i style="background:#e05555"></i>수량 변경</span>
     </div>
   </section>
 
@@ -303,11 +332,13 @@
   </div>
   <div class="big" id="sheetBig">—</div>
   <div class="dline" id="sheetLine"></div>
+  <div class="deadline" id="sheetDead" hidden></div>
+  <div class="chgbox" id="sheetChg" hidden></div>
   <div class="bar" id="sheetBar" hidden><span class="a" id="barA"></span><span class="b" id="barB"></span></div>
   <p class="dnote" id="sheetNote"></p>
 </div>
 
-<script id="mini-data" type="application/json">{"updated_at":"2026-11-27 11:59","days":[{"d":"2026-11-27","k":"평일","n":"","s":19,"t":3,"c":22},{"d":"2026-11-28","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-11-29","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-11-30","k":"평일","n":"","s":17,"t":0,"c":17},{"d":"2026-12-01","k":"평일","n":"","s":18,"t":4,"c":22},{"d":"2026-12-02","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-03","k":"평일","n":"","s":18,"t":0,"c":18},{"d":"2026-12-04","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-05","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-06","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-07","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-08","k":"평일","n":"","s":18,"t":0,"c":18},{"d":"2026-12-09","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-10","k":"평일","n":"","s":18,"t":0,"c":18},{"d":"2026-12-11","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-12","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-13","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-14","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-15","k":"평일","n":"","s":18,"t":0,"c":18},{"d":"2026-12-16","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-17","k":"평일","n":"","s":18,"t":3,"c":21},{"d":"2026-12-18","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-19","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-20","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-21","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-22","k":"평일","n":"","s":18,"t":4,"c":22},{"d":"2026-12-23","k":"평일","n":"","s":19,"t":3,"c":22},{"d":"2026-12-24","k":"평일","n":"","s":18,"t":3,"c":21},{"d":"2026-12-25","k":"공휴일","n":"성탄절 휴무","s":0,"t":0,"c":0},{"d":"2026-12-26","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-27","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-28","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-29","k":"평일","n":"","s":18,"t":4,"c":22},{"d":"2026-12-30","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-31","k":"평일","n":"","s":18,"t":3,"c":21}]}</script>
+<script id="mini-data" type="application/json">{"updated_at":"2026-11-27 12:26","days":[{"d":"2026-11-27","k":"평일","n":"","s":19,"t":3,"c":22},{"d":"2026-11-28","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-11-29","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-11-30","k":"평일","n":"","s":17,"t":0,"c":17},{"d":"2026-12-01","k":"평일","n":"","s":18,"t":4,"c":22},{"d":"2026-12-02","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-03","k":"평일","n":"","s":18,"t":0,"c":18},{"d":"2026-12-04","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-05","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-06","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-07","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-08","k":"평일","n":"","s":18,"t":0,"c":18},{"d":"2026-12-09","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-10","k":"평일","n":"","s":18,"t":0,"c":18},{"d":"2026-12-11","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-12","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-13","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-14","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-15","k":"평일","n":"","s":18,"t":0,"c":18},{"d":"2026-12-16","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-17","k":"평일","n":"","s":18,"t":3,"c":21},{"d":"2026-12-18","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-19","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-20","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-21","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-22","k":"평일","n":"","s":18,"t":4,"c":22},{"d":"2026-12-23","k":"평일","n":"","s":19,"t":3,"c":22},{"d":"2026-12-24","k":"평일","n":"","s":18,"t":3,"c":21},{"d":"2026-12-25","k":"공휴일","n":"성탄절 휴무","s":0,"t":0,"c":0},{"d":"2026-12-26","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-27","k":"주말","n":"","s":0,"t":0,"c":0},{"d":"2026-12-28","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-29","k":"평일","n":"","s":18,"t":4,"c":22},{"d":"2026-12-30","k":"평일","n":"","s":19,"t":0,"c":19},{"d":"2026-12-31","k":"평일","n":"","s":18,"t":3,"c":21}],"changes":[{"d":"2026-11-27","f":"총 식수","b":24,"a":22,"dd":"2026-11-27","tt":"09:05","m":"관리자"},{"d":"2026-12-01","f":"총 식수","b":18,"a":22,"dd":"2026-11-27","tt":"09:30","m":"관리자"},{"d":"2026-12-25","f":"총 식수","b":22,"a":0,"dd":"2026-11-27","tt":"10:19","m":"관리자"},{"d":"2026-12-17","f":"학생 식수","b":4,"a":3,"dd":"2026-11-27","tt":"10:43","m":"1급첨단공업사"},{"d":"2026-12-23","f":"학생 식수","b":4,"a":3,"dd":"2026-11-27","tt":"10:43","m":"1급첨단공업사"},{"d":"2026-12-24","f":"학생 식수","b":4,"a":3,"dd":"2026-11-27","tt":"10:43","m":"1급첨단공업사"},{"d":"2026-12-31","f":"학생 식수","b":4,"a":3,"dd":"2026-11-27","tt":"10:43","m":"1급첨단공업사"},{"d":"2026-11-30","f":"총 식수","b":19,"a":17,"dd":"2026-11-27","tt":"11:56","m":"관리자"}]}</script>
 <script>
 (function(){
   "use strict";
@@ -318,6 +349,13 @@
 
   var by = {};
   days.forEach(function(x){ by[x.d] = x; });
+  // 수량 변경 이력(공개용: 수량·수정일시·역할 표기만)
+  var chgBy = {};
+  (Array.isArray(raw.changes) ? raw.changes : []).forEach(function(c){
+    if (!c || !c.d) return;
+    (chgBy[c.d] = chgBy[c.d] || []).push(c);
+  });
+  function chgFor(k){ return chgBy[k] || []; }
   var DOW = ["일","월","화","수","목","금","토"];
   function pad(n){ return (n < 10 ? "0" : "") + n; }
   function ymd(dt){ return dt.getFullYear() + "-" + pad(dt.getMonth()+1) + "-" + pad(dt.getDate()); }
@@ -495,19 +533,23 @@
           c.innerHTML = '<span class="dn">' + day + '</span>';
         } else {
           var m = moodOf(x);
+          var chg = chgFor(key);
           c.className += " has";
           if (m === "weekend") c.className += " weekend";
           if (m === "holi") c.className += " holi";
           if (key === TODAY) c.className += " today";
+          if (chg.length) c.className += " chg";
           var val = "";
           if (m === "meal") val = x.c + "명";
           else if (m === "holi") val = (x.n || "휴무");
           else if (m === "weekend") val = "휴무";
           else val = "0명";
-          c.innerHTML = '<span class="dn">' + day + '</span><span class="dv">' + val + '</span>';
+          c.innerHTML = '<span class="dn">' + day + '</span><span class="dv">' + val + '</span>' +
+                        (chg.length ? '<span class="ctag" aria-hidden="true">변경</span>' : "");
           c.setAttribute("data-d", key);
           var label = (mo) + "월 " + day + "일 " + DOW[parseKey(key).getDay()] + "요일 ";
           label += (m === "meal" ? ("식수 " + x.c + "명") : (m === "holi" ? (x.n || "휴무") : "휴무"));
+          if (chg.length) label += " · 수량 변경 " + chg.length + "건";
           c.setAttribute("aria-label", label);
           c.addEventListener("click", function(ev){ openSheet(ev.currentTarget.getAttribute("data-d")); });
         }
@@ -551,6 +593,39 @@
     if (x.n){ note.textContent = x.n; note.className = "dnote on"; }
     else if (m === "weekend"){ note.textContent = "주말 휴무"; note.className = "dnote on"; }
     else { note.textContent = ""; note.className = "dnote"; }
+
+    // 수정 마감 안내 (전날 12:00)
+    var dead = document.getElementById("sheetDead");
+    var dl = parseKey(key);
+    dl.setDate(dl.getDate() - 1);
+    dl.setHours(12, 0, 0, 0);
+    if (Date.now() < dl.getTime()){
+      dead.hidden = false;
+      dead.className = "deadline open";
+      dead.textContent = "🕒 수정 마감: " + (dl.getMonth() + 1) + "/" + pad(dl.getDate()) + " 12:00까지";
+    } else {
+      dead.hidden = false;
+      dead.className = "deadline locked";
+      dead.textContent = "🔒 수정 마감 (전날 12:00 마감 완료)";
+    }
+
+    // 수량 변경 이력
+    var chgBox = document.getElementById("sheetChg");
+    var chg = chgFor(key);
+    if (chg.length){
+      chgBox.hidden = false;
+      chgBox.innerHTML = '<div class="ct">수량 변경 이력</div>' + chg.map(function(c){
+        var fld = c.f ? '<span class="fl">' + c.f + '</span>' : "";
+        return '<div class="ci"><div class="cd">' + fld +
+               '<span>' + c.b + '명</span><span class="ar">→</span><span class="to">' + c.a + '명</span></div>' +
+               '<div class="cm"><span>수정일 <b>' + (c.dd || "-") + '</b></span>' +
+               '<span>수정시간 <b>' + (c.tt || "-") + '</b></span>' +
+               '<span>수정인 <b>' + (c.m || "관리자") + '</b></span></div></div>';
+      }).join("");
+    } else {
+      chgBox.hidden = true;
+      chgBox.innerHTML = "";
+    }
 
     sheet.classList.add("on");
     backdrop.classList.add("on");
